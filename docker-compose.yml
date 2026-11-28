@@ -1,0 +1,12 @@
+services:
+  math-odyssey:
+    build: .
+    container_name: math-odyssey
+    restart: unless-stopped
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./data:/app/data
+    environment:
+      - MATHODYSSEY_DB_PATH=/app/data/mathodyssey.db
+      - TZ=Asia/Seoul

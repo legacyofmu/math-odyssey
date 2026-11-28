@@ -5,6 +5,17 @@ from __future__ import annotations
 import streamlit as st
 
 from math_odyssey.curriculum import DIAGNOSTIC_QUESTIONS, MODULES, STAGE_DESCRIPTIONS, STAGES
+from math_odyssey.db import (
+    authenticate_user,
+    delete_wrong_note,
+    init_db,
+    load_user_progress,
+    register_user,
+    reset_user_progress,
+    save_diagnostic_result,
+    save_solved_question,
+    upsert_wrong_note,
+)
 from math_odyssey.engine import (
     analyze_wrong_answer,
     build_study_recommendations,
@@ -33,9 +44,16 @@ VIEWS = [
 ]
 
 
+@st.cache_resource
+def ensure_database() -> None:
+    """Initialize SQLite schema once per Streamlit server process."""
+    init_db()
+
+
 def init_state() -> None:
     """Initialize Streamlit session state keys cleanly."""
     defaults = {
+        "user": None,
         "current_view": VIEWS[0],
         "selected_stage": STAGES[0],
         "current_module_id": "mid_algebra",
@@ -49,6 +67,29 @@ def init_state() -> None:
     for k, v in defaults.items():
         if k not in st.session_state:
             st.session_state[k] = v
+
+
+def apply_user_session(user: dict) -> None:
+    """Load persisted progress from SQLite when a user signs in."""
+    data = load_user_progress(user["id"])
+    st.session_state.user = user
+    st.session_state.solved_ids = data["solved_ids"]
+    st.session_state.challenge_solved_ids = data["challenge_solved_ids"]
+    st.session_state.wrong_notes = data["wrong_notes"]
+    st.session_state.diagnostic_result = data["diagnostic_result"]
+    st.session_state.return_stack = []
+    refresh_progress()
+
+
+def logout_user() -> None:
+    """Sign out and clear in-memory session progress."""
+    st.session_state.user = None
+    st.session_state.solved_ids = set()
+    st.session_state.challenge_solved_ids = set()
+    st.session_state.wrong_notes = []
+    st.session_state.diagnostic_result = None
+    st.session_state.return_stack = []
+    refresh_progress()
 
 
 def refresh_progress() -> None:
@@ -69,11 +110,40 @@ def navigate_to_module(module_id: str, push_return: bool = False) -> None:
     st.rerun()
 
 
+def record_solved(question_id: str, is_challenge: bool = False) -> None:
+    """Record a solved question in session state and SQLite (if logged in)."""
+    if is_challenge:
+        st.session_state.challenge_solved_ids.add(question_id)
+    else:
+        st.session_state.solved_ids.add(question_id)
+    if st.session_state.user:
+        save_solved_question(st.session_state.user["id"], question_id, is_challenge=is_challenge)
+    refresh_progress()
+
+
 def record_wrong_note(note: dict) -> None:
-    """Add or update a wrong-answer entry without duplicates for the same question."""
+    """Add or update a wrong-answer entry and persist to SQLite if logged in."""
     existing = [n for n in st.session_state.wrong_notes if n["question_id"] != note["question_id"]]
     existing.append(note)
     st.session_state.wrong_notes = existing
+    if st.session_state.user:
+        upsert_wrong_note(st.session_state.user["id"], note)
+
+
+def remove_wrong_note(question_id: str) -> None:
+    """Delete a wrong-answer entry from session state and SQLite."""
+    st.session_state.wrong_notes = [
+        n for n in st.session_state.wrong_notes if n["question_id"] != question_id
+    ]
+    if st.session_state.user:
+        delete_wrong_note(st.session_state.user["id"], question_id)
+
+
+def record_diagnostic(result: dict) -> None:
+    """Store diagnostic result in session state and SQLite if logged in."""
+    st.session_state.diagnostic_result = result
+    if st.session_state.user:
+        save_diagnostic_result(st.session_state.user["id"], result)
 
 
 def inject_styles() -> None:
@@ -111,10 +181,54 @@ def inject_styles() -> None:
     )
 
 
+def render_account_box() -> None:
+    """Render sidebar login / registration controls for persistent SQLite progress."""
+    user = st.session_state.user
+    if user:
+        st.sidebar.success(f"🟢 **{user['username']}**님 (DB 자동 저장)")
+        c1, c2 = st.sidebar.columns(2)
+        if c1.button("로그아웃", width="stretch"):
+            logout_user()
+            st.rerun()
+        if c2.button("진도 초기화", width="stretch"):
+            reset_user_progress(user["id"])
+            apply_user_session(user)
+            st.rerun()
+        return
+
+    st.sidebar.info("🟡 게스트 모드 (로그인 시 진도 저장)")
+    with st.sidebar.expander("🔐 로그인 / 회원가입", expanded=False):
+        tab_login, tab_reg = st.tabs(["로그인", "회원가입"])
+        with tab_login:
+            with st.form("login_form"):
+                u_in = st.text_input("아이디", key="login_user")
+                p_in = st.text_input("비밀번호", type="password", key="login_pw")
+                if st.form_submit_button("로그인", width="stretch"):
+                    authed = authenticate_user(u_in, p_in)
+                    if authed:
+                        apply_user_session(authed)
+                        st.rerun()
+                    else:
+                        st.error("아이디 또는 비밀번호가 올바르지 않습니다.")
+        with tab_reg:
+            with st.form("register_form"):
+                u_new = st.text_input("새 아이디 (2자 이상)", key="reg_user")
+                p_new = st.text_input("비밀번호 (4자 이상)", type="password", key="reg_pw")
+                if st.form_submit_button("가입 및 로그인", width="stretch"):
+                    ok, msg, created = register_user(u_new, p_new)
+                    if ok and created:
+                        apply_user_session(created)
+                        st.rerun()
+                    else:
+                        st.error(msg)
+
+
 def render_sidebar() -> None:
     """Render sidebar navigation, roadmap stage selector, and live progress bars."""
     st.sidebar.title("🚀 MathOdyssey")
     st.sidebar.caption("중등 기초부터 심화 대학 수학까지")
+    render_account_box()
+    st.sidebar.markdown("---")
 
     wrong_count = len(st.session_state.wrong_notes)
     view_labels = [
@@ -252,7 +366,7 @@ def render_diagnostic_view() -> None:
             st.warning("모든 문항에 답안을 선택해 주세요.")
         else:
             result = evaluate_diagnostic(answers)
-            st.session_state.diagnostic_result = result
+            record_diagnostic(result)
             # Log incorrect diagnostic items into AI Tutor wrong notes automatically
             for item in result["details"]:
                 if not item["is_correct"]:
@@ -384,8 +498,7 @@ def render_learning_studio() -> None:
                 else:
                     chosen_idx = q["options"].index(choice)
                     if chosen_idx == q["answer_index"]:
-                        st.session_state.solved_ids.add(q["id"])
-                        refresh_progress()
+                        record_solved(q["id"], is_challenge=False)
                         st.success(f"정답입니다! {q['explanation']}")
                         if get_module_mastery(mod_id, st.session_state.solved_ids, st.session_state.challenge_solved_ids) >= 1.0:
                             st.balloons()
@@ -426,8 +539,7 @@ def render_learning_studio() -> None:
             else:
                 chosen_idx = ch["options"].index(ch_choice)
                 if chosen_idx == ch["answer_index"]:
-                    st.session_state.challenge_solved_ids.add(mod_id)
-                    refresh_progress()
+                    record_solved(mod_id, is_challenge=True)
                     st.balloons()
                     st.success(f"훌륭합니다! 심화 증명 문제까지 정복했습니다. {ch['explanation']}")
                 else:
@@ -526,13 +638,12 @@ def render_ai_tutor_view() -> None:
                 key=f"note_del_{idx}_{note['question_id']}",
                 width="stretch",
             ):
-                st.session_state.wrong_notes = [
-                    n for n in st.session_state.wrong_notes if n["question_id"] != note["question_id"]
-                ]
+                remove_wrong_note(note["question_id"])
                 st.rerun()
 
 
 def main() -> None:
+    ensure_database()
     init_state()
     refresh_progress()
     inject_styles()
