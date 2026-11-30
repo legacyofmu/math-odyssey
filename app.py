@@ -56,7 +56,7 @@ def init_state() -> None:
         "user": None,
         "current_view": VIEWS[0],
         "selected_stage": STAGES[0],
-        "current_module_id": "mid_algebra",
+        "current_module_id": "elem_mixed_ops",
         "return_stack": [],
         "solved_ids": set(),
         "challenge_solved_ids": set(),
@@ -226,7 +226,7 @@ def render_account_box() -> None:
 def render_sidebar() -> None:
     """Render sidebar navigation, roadmap stage selector, and live progress bars."""
     st.sidebar.title("🚀 MathOdyssey")
-    st.sidebar.caption("중등 기초부터 심화 대학 수학까지")
+    st.sidebar.caption("초등 4~6학년부터 심화 대학 수학까지")
     render_account_box()
     st.sidebar.markdown("---")
 
@@ -279,8 +279,8 @@ def render_home_view() -> None:
         <div class="odyssey-hero">
             <h1 style="margin:0 0 0.4rem 0;">🚀 MathOdyssey: 수학의 순차적 정복</h1>
             <p style="margin:0;color:#CBD5E1;">
-                체계적인 4단계 로드맵, 스마트 진단 평가, 지식 그래프 기반 '개념 뿌리뽑기',
-                그리고 AI 튜터 오답 노트를 통해 기초부터 심화까지 막힘없이 탐험하세요.
+                초등 4~6학년부터 심화 대학 수학까지 이어지는 5단계 로드맵, 스마트 진단 평가,
+                지식 그래프 기반 '개념 뿌리뽑기', 그리고 AI 튜터 오답 노트를 통해 기초부터 심화까지 막힘없이 탐험하세요.
             </p>
         </div>
         """,
@@ -342,7 +342,7 @@ def render_diagnostic_view() -> None:
     """Render the Smart Diagnostic Assessment view."""
     st.title("🎯 스마트 진단 평가")
     st.markdown(
-        "중등 수학부터 심화 대학 수학까지 **8개의 핵심 문항**을 통해 현재 실력을 진단하고 가장 알맞은 시작 단계를 추천합니다."
+        f"초등 4~6학년 수학부터 심화 대학 수학까지 **{len(DIAGNOSTIC_QUESTIONS)}개의 핵심 문항**을 통해 현재 실력을 진단하고 가장 알맞은 시작 단계를 추천합니다."
     )
 
     with st.form("diagnostic_form"):
@@ -553,7 +553,7 @@ def render_knowledge_graph_view() -> None:
     """Render the interactive Knowledge Graph overview and node explorer."""
     st.title("🕸️ 수학 지식 그래프 (Knowledge Graph)")
     st.markdown(
-        "중등 기초부터 심화 대학 수학까지 개념들이 어떻게 연결되는지 한눈에 확인하세요. "
+        "초등 4~6학년 기초부터 심화 대학 수학까지 개념들이 어떻게 연결되는지 한눈에 확인하세요. "
         "학습 중 막히는 개념이 있으면 화살표를 거슬러 올라가 기초를 다질 수 있습니다."
     )
     weak_ids = {n["weak_concept_id"] for n in st.session_state.wrong_notes}

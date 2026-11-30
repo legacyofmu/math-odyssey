@@ -10,18 +10,24 @@ import streamlit as st
 from math_odyssey.engine import (
     compute_cayley_table_zn,
     compute_derivative_data,
+    compute_divisors_gcd_lcm,
+    compute_elem_area,
+    compute_fraction_op,
     compute_heat_pde_profile,
     compute_linear_fn_data,
     compute_limit_data,
     compute_matrix_info,
     compute_normal_pdf,
     compute_ode_curve,
+    compute_ratio_allocation,
     compute_riemann_sum,
     compute_vector_ops,
     linspace,
 )
 from math_odyssey.visuals import (
     build_complex_plane_svg,
+    build_elem_area_svg,
+    build_fraction_bar_svg,
     build_matrix_transform_svg,
     build_pythagoras_svg,
     build_topology_svg,
@@ -34,7 +40,81 @@ def render_math_lab(lab_type: str, key_prefix: str) -> None:
     """Render an interactive visualization lab matching `lab_type`."""
     st.markdown("#### 🔬 인터랙티브 수학 실험실")
 
-    if lab_type == "linear_expr":
+    if lab_type == "elem_divisors":
+        c1, c2 = st.columns(2)
+        a = c1.slider("첫 번째 수 A", 2, 48, 24, key=f"{key_prefix}_ea")
+        b = c2.slider("두 번째 수 B", 2, 48, 36, key=f"{key_prefix}_eb")
+        info = compute_divisors_gcd_lcm(a, b)
+        m1, m2 = st.columns(2)
+        m1.metric("최대공약수 (GCD)", str(info["gcd"]))
+        m2.metric("최소공배수 (LCM)", str(info["lcm"]))
+        st.write(f"- **{a}의 약수:** {', '.join(map(str, info['divs_a']))}")
+        st.write(f"- **{b}의 약수:** {', '.join(map(str, info['divs_b']))}")
+        st.success(f"공약수: {', '.join(map(str, info['common']))}")
+
+    elif lab_type == "elem_fraction":
+        c1, c2, c3 = st.columns([1, 1, 1])
+        n1 = c1.slider("분자 1", 1, 9, 3, key=f"{key_prefix}_fn1")
+        d1 = c1.slider("분모 1", 2, 10, 4, key=f"{key_prefix}_fd1")
+        n2 = c2.slider("분자 2", 1, 9, 2, key=f"{key_prefix}_fn2")
+        d2 = c2.slider("분모 2", 2, 10, 5, key=f"{key_prefix}_fd2")
+        op = c3.radio("연산", ["+", "-", "*", "/"], horizontal=True, key=f"{key_prefix}_fop")
+        res = compute_fraction_op(n1, d1, n2, d2, op)
+        left, right = st.columns([1.2, 1])
+        with left:
+            st.markdown(build_fraction_bar_svg(n1, d1, n2, d2), unsafe_allow_html=True)
+        with right:
+            op_sym = {"+": "+", "-": "-", "*": r"\times", "/": r"\div"}[op]
+            st.latex(
+                rf"\frac{{{n1}}}{{{d1}}} {op_sym} \frac{{{n2}}}{{{d2}}} = \frac{{{res['numerator']}}}{{{res['denominator']}}}"
+            )
+            st.metric("소수 값", f"{res['decimal']:.4f}")
+
+    elif lab_type == "elem_area":
+        shape_label = st.radio(
+            "도형 선택",
+            ["삼각형", "사다리꼴", "원 (π≈3.14)"],
+            horizontal=True,
+            key=f"{key_prefix}_shape",
+        )
+        if shape_label == "삼각형":
+            c1, c2 = st.columns(2)
+            base = c1.slider("밑변 (cm)", 1.0, 12.0, 6.0, 0.5, key=f"{key_prefix}_tb")
+            height = c2.slider("높이 (cm)", 1.0, 12.0, 4.0, 0.5, key=f"{key_prefix}_th")
+            res = compute_elem_area("triangle", base, height)
+            left, right = st.columns([1.2, 1])
+            left.markdown(build_elem_area_svg("triangle", base, height), unsafe_allow_html=True)
+            right.metric("삼각형 넓이", f"{res['area']:.2f} cm²")
+        elif shape_label == "사다리꼴":
+            c1, c2, c3 = st.columns(3)
+            top = c1.slider("윗변 (cm)", 1.0, 10.0, 4.0, 0.5, key=f"{key_prefix}_zt")
+            bot = c2.slider("아랫변 (cm)", 2.0, 12.0, 8.0, 0.5, key=f"{key_prefix}_zb")
+            h = c3.slider("높이 (cm)", 1.0, 10.0, 5.0, 0.5, key=f"{key_prefix}_zh")
+            res = compute_elem_area("trapezoid", top, bot, h)
+            left, right = st.columns([1.2, 1])
+            left.markdown(build_elem_area_svg("trapezoid", top, bot, h), unsafe_allow_html=True)
+            right.metric("사다리꼴 넓이", f"{res['area']:.2f} cm²")
+        else:
+            r = st.slider("반지름 r (cm)", 1.0, 10.0, 5.0, 0.5, key=f"{key_prefix}_cr")
+            res = compute_elem_area("circle", r)
+            left, right = st.columns([1.2, 1])
+            left.markdown(build_elem_area_svg("circle", r), unsafe_allow_html=True)
+            right.metric("원주 (둘레)", f"{res['circumference']:.2f} cm")
+            right.metric("원의 넓이", f"{res['area']:.2f} cm²")
+
+    elif lab_type == "elem_ratio":
+        c1, c2, c3 = st.columns(3)
+        total = c1.slider("전체 양", 10, 200, 90, 5, key=f"{key_prefix}_rtot")
+        ra = c2.slider("비 A", 1, 10, 4, key=f"{key_prefix}_ra")
+        rb = c3.slider("비 B", 1, 10, 5, key=f"{key_prefix}_rb")
+        res = compute_ratio_allocation(float(total), ra, rb)
+        m1, m2 = st.columns(2)
+        m1.metric(f"A의 몫 ({res['pct_a']:.1f}%)", f"{res['part_a']:.2f}")
+        m2.metric(f"B의 몫 ({res['pct_b']:.1f}%)", f"{res['part_b']:.2f}")
+        df = pd.DataFrame({"구분": ["A", "B"], "배분량": [res["part_a"], res["part_b"]]}).set_index("구분")
+        st.bar_chart(df)
+
+    elif lab_type == "linear_expr":
         col1, col2, col3 = st.columns(3)
         a = col1.slider("계수 a", -5, 5, 2, key=f"{key_prefix}_a")
         b = col2.slider("상수 b", -6, 6, 3, key=f"{key_prefix}_b")

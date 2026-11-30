@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 STAGES: list[str] = [
+    "초등 수학 (4~6학년)",
     "중등 수학",
     "고등 수학",
     "대학 기초 수학",
@@ -12,6 +13,7 @@ STAGES: list[str] = [
 ]
 
 STAGE_DESCRIPTIONS: dict[str, str] = {
+    "초등 수학 (4~6학년)": "혼합계산, 약수와 배수, 분수·소수 연산, 다각형과 원의 넓이, 비와 비례식으로 중등 수학의 탄탄한 바탕을 만듭니다.",
     "중등 수학": "대수 기초, 일차함수, 피타고라스 정리, 삼각비, 확률과 통계로 수학적 직관의 토대를 다집니다.",
     "고등 수학": "극한·미분·적분의 해석학 기초와 벡터·확률분포로 변화와 불확실성을 모델링합니다.",
     "대학 기초 수학": "다변수 미적분, 선형대수학, 고유값, 상미분방정식으로 공학과 자연과학의 언어를 익힙니다.",
@@ -20,6 +22,448 @@ STAGE_DESCRIPTIONS: dict[str, str] = {
 
 MODULES: dict[str, dict[str, Any]] = {
     # =========================================================================
+    # Stage 0: 초등 수학 (4~6학년)
+    # =========================================================================
+    "elem_mixed_ops": {
+        "id": "elem_mixed_ops",
+        "stage": "초등 수학 (4~6학년)",
+        "title": "1. 혼합계산과 약수·배수",
+        "category": "초4~5 · 수와 연산",
+        "prerequisites": [],
+        "lab_type": "elem_divisors",
+        "summary": "덧셈·뺄셈·곱셈·나눗셈의 계산 순서를 익히고 약수·배수, 최대공약수와 최소공배수를 구합니다.",
+        "concept_md": r"""
+여러 가지 연산이 섞여 있을 때는 **정해진 순서**를 지켜 계산해야 결과가 하나로 결정됩니다.
+
+- **혼합계산 순서**:
+  1. 괄호 `( )` 안을 가장 먼저 계산합니다.
+  2. 곱셈($\times$)과 나눗셈($\div$)을 앞에서부터 차례대로 계산합니다.
+  3. 덧셈($+$)과 뺄셈($-$)을 앞에서부터 차례대로 계산합니다.
+- **약수와 배수**: 어떤 수를 나누어떨어지게 하는 수를 **약수**, 어떤 수에 $1, 2, 3, \dots$을 곱한 수를 **배수**라고 합니다.
+- **최대공약수(GCD) & 최소공배수(LCM)**: 두 수의 공통된 약수 중 가장 큰 수가 최대공약수, 공통된 배수 중 가장 작은 수가 최소공배수입니다.
+""",
+        "key_formulas": [
+            r"\text{계산 순서: } () \longrightarrow \times, \div \longrightarrow +, -",
+            r"a \times b = \gcd(a, b) \times \operatorname{lcm}(a, b)",
+        ],
+        "example": {
+            "problem": r"$24 \div (2 + 4) \times 5 - 3$을 계산하시오.",
+            "steps": [
+                r"1. 괄호 안을 먼저 계산합니다: $2 + 4 = 6$",
+                r"2. 나눗셈과 곱셈을 앞에서부터 계산합니다: $24 \div 6 = 4$, $4 \times 5 = 20$",
+                r"3. 마지막으로 뺄셈을 계산합니다: $20 - 3 = 17$",
+            ],
+            "answer": r"$17$",
+        },
+        "practice": [
+            {
+                "id": "elem_mixed_ops_p1",
+                "difficulty": "응용",
+                "question": r"$18 + 12 \div 3 \times 2 - 5$의 계산 결과는?",
+                "options": [r"$21$", r"$15$", r"$27$", r"$19$"],
+                "answer_index": 0,
+                "explanation": r"$12 \div 3 = 4$, $4 \times 2 = 8$이므로 $18 + 8 - 5 = 21$입니다.",
+                "misconceptions": {
+                    1: {
+                        "reason": r"곱셈을 먼저($3 \times 2 = 6$) 한 뒤 나눗셈($12 \div 6 = 2$)을 해서 $18 + 2 - 5 = 15$가 되었습니다. 곱셈과 나눗셈은 **앞에서부터** 계산해야 합니다.",
+                        "weak_concept_id": "elem_mixed_ops",
+                    },
+                    2: {
+                        "reason": r"덧셈 $18+12=30$을 먼저 계산했습니다. 덧셈보다 나눗셈·곱셈이 우선입니다.",
+                        "weak_concept_id": "elem_mixed_ops",
+                    },
+                    3: {
+                        "reason": r"앞부분 계산을 $18 + 6 - 5$처럼 잘못 계산했습니다.",
+                        "weak_concept_id": "elem_mixed_ops",
+                    },
+                },
+            },
+            {
+                "id": "elem_mixed_ops_p2",
+                "difficulty": "응용",
+                "question": r"두 수 $24$와 $36$의 최대공약수와 최소공배수의 합은?",
+                "options": [r"$84$", r"$72$", r"$12$", r"$96$"],
+                "answer_index": 0,
+                "explanation": r"$24$와 $36$의 최대공약수는 $12$, 최소공배수는 $72$이므로 합은 $12 + 72 = 84$입니다.",
+                "misconceptions": {
+                    1: {
+                        "reason": r"$72$는 최소공배수만 구한 값입니다. 최대공약수 $12$를 더해야 합니다.",
+                        "weak_concept_id": "elem_mixed_ops",
+                    },
+                    2: {
+                        "reason": r"$12$는 최대공약수만 구한 값입니다.",
+                        "weak_concept_id": "elem_mixed_ops",
+                    },
+                    3: {
+                        "reason": r"공약수를 $24$ 등으로 잘못 구해 합이 커졌습니다.",
+                        "weak_concept_id": "elem_mixed_ops",
+                    },
+                },
+            },
+        ],
+        "challenge": {
+            "title": "최대공약수와 최소공배수의 곱의 원리",
+            "proof_steps": [
+                r"두 수 $A, B$의 최대공약수가 $G$이면 $A = G \times a$, $B = G \times b$ (단, $a, b$는 서로소)로 쓸 수 있습니다.",
+                r"최소공배수 $L = G \times a \times b$이므로 $A \times B = (G \times a)(G \times b) = G \times (G \times a \times b) = G \times L$이 성립합니다.",
+            ],
+            "question": r"두 자연수의 최대공약수가 $6$, 최소공배수가 $90$이고, 두 수 중 하나가 $18$일 때 나머지 한 수는?",
+            "options": [r"$30$", r"$24$", r"$45$", r"$15$"],
+            "answer_index": 0,
+            "explanation": r"$18 \times x = 6 \times 90 = 540$이므로 $x = 540 \div 18 = 30$입니다.",
+            "misconceptions": {
+                1: {
+                    "reason": r"$90 - 18$ 등 덧셈/뺄셈 관계로 잘못 접근했습니다.",
+                    "weak_concept_id": "elem_mixed_ops",
+                },
+                2: {
+                    "reason": r"$90 \div 2$로 계산했습니다. $6 \times 90 = 18 \times x$ 관계를 이용해 보세요.",
+                    "weak_concept_id": "elem_mixed_ops",
+                },
+                3: {
+                    "reason": r"$90 \div 6 = 15$를 구한 것입니다.",
+                    "weak_concept_id": "elem_mixed_ops",
+                },
+            },
+        },
+    },
+    "elem_fractions": {
+        "id": "elem_fractions",
+        "stage": "초등 수학 (4~6학년)",
+        "title": "2. 분수와 소수의 사칙연산",
+        "category": "초5~6 · 분수와 소수",
+        "prerequisites": ["elem_mixed_ops"],
+        "lab_type": "elem_fraction",
+        "summary": "약분·통분과 분수·소수의 곱셈과 나눗셈(역수 곱하기)의 원리를 익힙니다.",
+        "concept_md": r"""
+전체를 똑같이 나눈 부분의 크기를 나타낼 때 **분수**와 **소수**를 사용합니다.
+
+- **약분과 통분**: 분모와 분자에 $0$이 아닌 같은 수를 곱하거나 나누어도 분수의 크기는 같습니다. 분수의 덧셈·뺄셈은 분모를 최소공배수로 **통분**한 뒤 분자끼리 계산합니다.
+- **분수의 곱셈**: 분모는 분모끼리, 분자는 분자끼리 곱합니다.
+  $$\frac{a}{b} \times \frac{c}{d} = \frac{a \times c}{b \times d}$$
+- **분수의 나눗셈**: 나누는 분수의 분모와 분자를 바꾼 **역수**를 곱합니다.
+  $$\frac{a}{b} \div \frac{c}{d} = \frac{a}{b} \times \frac{d}{c}$$
+""",
+        "key_formulas": [
+            r"\frac{a}{b} + \frac{c}{d} = \frac{ad + bc}{bd}",
+            r"\frac{a}{b} \div \frac{c}{d} = \frac{a}{b} \times \frac{d}{c}",
+        ],
+        "example": {
+            "problem": r"$\frac{3}{4} \div \frac{2}{5}$를 계산하시오.",
+            "steps": [
+                r"1. 나눗셈을 곱셈으로 바꾸며 $\frac{2}{5}$를 역수 $\frac{5}{2}$로 바꿉니다.",
+                r"2. $\frac{3}{4} \times \frac{5}{2} = \frac{3 \times 5}{4 \times 2} = \frac{15}{8} = 1\frac{7}{8}$",
+            ],
+            "answer": r"$\frac{15}{8}$ ($1\frac{7}{8}$)",
+        },
+        "practice": [
+            {
+                "id": "elem_fractions_p1",
+                "difficulty": "응용",
+                "question": r"$\frac{5}{6} - \frac{1}{4} + \frac{1}{3}$의 계산 결과는?",
+                "options": [
+                    r"$\frac{11}{12}$",
+                    r"$\frac{5}{12}$",
+                    r"$\frac{5}{5}$",
+                    r"$\frac{7}{12}$",
+                ],
+                "answer_index": 0,
+                "explanation": r"분모를 최소공배수 $12$로 통분하면 $\frac{10}{12} - \frac{3}{12} + \frac{4}{12} = \frac{11}{12}$입니다.",
+                "misconceptions": {
+                    1: {
+                        "reason": r"$\frac{1}{4} + \frac{1}{3}$을 먼저 더해 $\frac{10}{12} - \frac{7}{12}$로 계산했습니다. 덧셈과 뺄셈은 앞에서부터 차례로 계산해야 합니다.",
+                        "weak_concept_id": "elem_mixed_ops",
+                    },
+                    2: {
+                        "reason": r"분모끼리 더하고 빼는 방식으로 계산했습니다. 분수의 덧셈·뺄셈은 통분 후 분자만 계산합니다.",
+                        "weak_concept_id": "elem_fractions",
+                    },
+                    3: {
+                        "reason": r"통분할 때 분자에 같은 배수를 곱하는 과정에 실수가 있었습니다.",
+                        "weak_concept_id": "elem_fractions",
+                    },
+                },
+            },
+            {
+                "id": "elem_fractions_p2",
+                "difficulty": "응용",
+                "question": r"끈 $\frac{4}{5}\text{ m}$의 무게가 $1.2\text{ kg}$일 때, 이 끈 $1\text{ m}$의 무게는 몇 $\text{kg}$인가?",
+                "options": [
+                    r"$1.5\text{ kg}$",
+                    r"$0.96\text{ kg}$",
+                    r"$1.25\text{ kg}$",
+                    r"$2.0\text{ kg}$",
+                ],
+                "answer_index": 0,
+                "explanation": r"$1\text{ m}$의 무게는 $1.2 \div \frac{4}{5} = \frac{6}{5} \times \frac{5}{4} = \frac{6}{4} = 1.5\text{ kg}$입니다.",
+                "misconceptions": {
+                    1: {
+                        "reason": r"나누는 대신 $1.2 \times \frac{4}{5} = 0.96$을 계산했습니다. $1\text{ m}$당 무게를 구하려면 전체 무게를 길이로 나누어야 합니다.",
+                        "weak_concept_id": "elem_fractions",
+                    },
+                    2: {
+                        "reason": r"$\frac{4}{5}$의 역수인 $\frac{5}{4} = 1.25$만 구하고 $1.2$를 곱하지 않았습니다.",
+                        "weak_concept_id": "elem_fractions",
+                    },
+                    3: {
+                        "reason": r"소수 $1.2$와 분수 $\frac{4}{5}$의 합($1.2+0.8=2.0$)을 구했습니다.",
+                        "weak_concept_id": "elem_fractions",
+                    },
+                },
+            },
+        ],
+        "challenge": {
+            "title": "왜 $\\div \\frac{c}{d}$는 $\\times \\frac{d}{c}$와 같을까?",
+            "proof_steps": [
+                r"먼저 $\frac{a}{b} \div c$는 전체를 $c$등분하는 것이므로 $\frac{a}{b} \times \frac{1}{c}$입니다.",
+                r"나누는 수가 $\frac{c}{d}$라면 $d$배 작은 조각으로 나누는 것이므로 몫은 $d$배 커집니다: $\left(\frac{a}{b} \div c\right) \times d = \frac{a}{b} \times \frac{d}{c}$.",
+            ],
+            "question": r"어떤 수에 $\frac{3}{4}$을 곱해야 할 것을 잘못하여 나누었더니 $\frac{8}{9}$가 되었습니다. 바르게 계산한 값은?",
+            "options": [
+                r"$\frac{1}{2}$",
+                r"$\frac{2}{3}$",
+                r"$\frac{32}{27}$",
+                r"$\frac{3}{8}$",
+            ],
+            "answer_index": 0,
+            "explanation": r"어떤 수를 $\square$라 하면 $\square \div \frac{3}{4} = \frac{8}{9} \implies \square = \frac{8}{9} \times \frac{3}{4} = \frac{2}{3}$입니다. 바르게 계산하면 $\frac{2}{3} \times \frac{3}{4} = \frac{1}{2}$입니다.",
+            "misconceptions": {
+                1: {
+                    "reason": r"$\frac{2}{3}$는 구하려던 '어떤 수($\square$)'입니다. 문제에서는 바르게 계산한 결과($\square \times \frac{3}{4}$)를 물었습니다.",
+                    "weak_concept_id": "elem_fractions",
+                },
+                2: {
+                    "reason": r"어떤 수를 구할 때 $\frac{8}{9} \div \frac{3}{4}$로 거꾸로 나누었습니다.",
+                    "weak_concept_id": "elem_fractions",
+                },
+                3: {
+                    "reason": r"기약분수로 약분하거나 중간 곱셈에 착오가 있었습니다.",
+                    "weak_concept_id": "elem_mixed_ops",
+                },
+            },
+        },
+    },
+    "elem_shapes_area": {
+        "id": "elem_shapes_area",
+        "stage": "초등 수학 (4~6학년)",
+        "title": "3. 다각형의 넓이와 원의 성질",
+        "category": "초5~6 · 도형과 측정",
+        "prerequisites": ["elem_mixed_ops"],
+        "lab_type": "elem_area",
+        "summary": "삼각형·평행사변형·사다리꼴의 넓이와 원주율(π), 원의 둘레·넓이, 직육면체의 부피를 다룹니다.",
+        "concept_md": r"""
+복잡한 도형의 넓이는 우리가 이미 아는 **직사각형의 넓이(가로 × 세로)**로 변형하여 구할 수 있습니다.
+
+- **평행사변형의 넓이**: $(\text{밑변}) \times (\text{높이})$
+- **삼각형의 넓이**: $\frac{1}{2} \times (\text{밑변}) \times (\text{높이})$ (평행사변형의 절반!)
+- **사다리꼴의 넓이**: $\frac{1}{2} \times (\text{윗변} + \text{아랫변}) \times (\text{높이})$
+- **원의 둘레와 넓이**: 원주율 $\pi \approx 3.14$에 대해
+  $$\text{원주} = 2\pi r, \qquad \text{원의 넓이} = \pi r^2$$
+""",
+        "key_formulas": [
+            r"\text{삼각형 넓이} = \frac{1}{2} \times \text{밑변} \times \text{높이}",
+            r"\text{사다리꼴 넓이} = \frac{(\text{윗변} + \text{아랫변}) \times \text{높이}}{2}",
+            r"\text{원주} = 2\pi r, \quad \text{원의 넓이} = \pi r^2",
+        ],
+        "example": {
+            "problem": r"윗변이 $4\text{ cm}$, 아랫변이 $8\text{ cm}$, 높이가 $5\text{ cm}$인 사다리꼴의 넓이를 구하시오.",
+            "steps": [
+                r"1. 윗변과 아랫변의 합을 구합니다: $4 + 8 = 12\text{ cm}$",
+                r"2. 높이를 곱한 뒤 $2$로 나눕니다: $(12 \times 5) \div 2 = 30\text{ cm}^2$",
+            ],
+            "answer": r"$30\text{ cm}^2$",
+        },
+        "practice": [
+            {
+                "id": "elem_shapes_area_p1",
+                "difficulty": "응용",
+                "question": r"반지름이 $5\text{ cm}$인 원의 넓이는? (단, 원주율은 $3.14$로 계산)",
+                "options": [
+                    r"$78.5\text{ cm}^2$",
+                    r"$31.4\text{ cm}^2$",
+                    r"$15.7\text{ cm}^2$",
+                    r"$157\text{ cm}^2$",
+                ],
+                "answer_index": 0,
+                "explanation": r"원의 넓이는 $(\text{반지름}) \times (\text{반지름}) \times 3.14 = 5 \times 5 \times 3.14 = 78.5\text{ cm}^2$입니다.",
+                "misconceptions": {
+                    1: {
+                        "reason": r"$31.4$는 반지름 $5\text{ cm}$인 원의 넓이가 아니라 **원주(둘레)**($2 \times 5 \times 3.14$)입니다.",
+                        "weak_concept_id": "elem_shapes_area",
+                    },
+                    2: {
+                        "reason": r"반지름을 한 번만 곱했습니다($5 \times 3.14$). 넓이는 반지름을 두 번 곱해야 합니다.",
+                        "weak_concept_id": "elem_shapes_area",
+                    },
+                    3: {
+                        "reason": r"반지름 대신 지름 $10$을 제곱하는 등 지름과 반지름을 혼동했습니다.",
+                        "weak_concept_id": "elem_shapes_area",
+                    },
+                },
+            },
+            {
+                "id": "elem_shapes_area_p2",
+                "difficulty": "응용",
+                "question": r"가로 $6\text{ cm}$, 세로 $4\text{ cm}$, 높이 $5\text{ cm}$인 직육면체의 부피는?",
+                "options": [
+                    r"$120\text{ cm}^3$",
+                    r"$148\text{ cm}^3$",
+                    r"$24\text{ cm}^3$",
+                    r"$60\text{ cm}^3$",
+                ],
+                "answer_index": 0,
+                "explanation": r"직육면체의 부피는 $\text{가로} \times \text{세로} \times \text{높이} = 6 \times 4 \times 5 = 120\text{ cm}^3$입니다.",
+                "misconceptions": {
+                    1: {
+                        "reason": r"$148$은 직육면체의 부피가 아니라 **겉넓이**($2(24 + 20 + 30)$)입니다.",
+                        "weak_concept_id": "elem_shapes_area",
+                    },
+                    2: {
+                        "reason": r"밑면의 넓이($6 \times 4 = 24$)만 구하고 높이를 곱하지 않았습니다.",
+                        "weak_concept_id": "elem_shapes_area",
+                    },
+                    3: {
+                        "reason": r"삼각기둥처럼 불필요하게 $2$로 나누었습니다.",
+                        "weak_concept_id": "elem_shapes_area",
+                    },
+                },
+            },
+        ],
+        "challenge": {
+            "title": "원을 잘라 이어 붙여 직사각형으로 넓이 유도하기",
+            "proof_steps": [
+                r"원을 아주 작은 부채꼴들로 한없이 잘게 잘라 위아래로 번갈아 이어 붙이면 직사각형에 가까워집니다.",
+                r"이 직사각형의 가로는 원주의 절반($\frac{1}{2} \times 2\pi r = \pi r$), 세로는 반지름($r$)이 됩니다.",
+                r"따라서 $(\text{원의 넓이}) = (\pi r) \times r = \pi r^2$이 됩니다.",
+            ],
+            "question": r"넓이가 $42\text{ cm}^2$이고 높이가 $6\text{ cm}$인 삼각형의 밑변의 길이는?",
+            "options": [r"$14\text{ cm}$", r"$7\text{ cm}$", r"$21\text{ cm}$", r"$12\text{ cm}$"],
+            "answer_index": 0,
+            "explanation": r"$\frac{1}{2} \times (\text{밑변}) \times 6 = 42 \implies 3 \times (\text{밑변}) = 42 \implies (\text{밑변}) = 14\text{ cm}$입니다.",
+            "misconceptions": {
+                1: {
+                    "reason": r"$42 \div 6 = 7$은 평행사변형일 때의 밑변입니다. 삼각형은 넓이 공식에 $\div 2$가 있으므로 $2$배를 해 주어야 합니다.",
+                    "weak_concept_id": "elem_shapes_area",
+                },
+                2: {
+                    "reason": r"높이 $6$ 대신 $2$로 나누었습니다.",
+                    "weak_concept_id": "elem_mixed_ops",
+                },
+                3: {
+                    "reason": r"곱셈 역연산 과정에서 계산 실수가 있었습니다.",
+                    "weak_concept_id": "elem_mixed_ops",
+                },
+            },
+        },
+    },
+    "elem_ratio_proportion": {
+        "id": "elem_ratio_proportion",
+        "stage": "초등 수학 (4~6학년)",
+        "title": "4. 비와 비율·비례식",
+        "category": "초6 · 규칙성과 비례",
+        "prerequisites": ["elem_fractions"],
+        "lab_type": "elem_ratio",
+        "summary": "두 수의 관계를 비와 백분율(%)로 표현하고, 비례식의 성질과 비례배분을 활용합니다.",
+        "concept_md": r"""
+두 양을 뺄셈이 아닌 **나눗셈**으로 비교할 때 **비**와 **비율**을 사용합니다.
+
+- **비와 비율**: '$a$ 대 $b$'는 $a : b$로 쓰고, 이때 기준량 $b$에 대한 비교하는 양 $a$의 **비율**은 $\frac{a}{b}$입니다.
+- **백분율 ($\%$)**: 기준량을 $100$으로 보았을 때의 비율로, $(\text{비율}) \times 100$에 $\%$를 붙입니다.
+- **비례식의 성질**: 비율이 같은 두 비를 등호로 연결한 식 $a : b = c : d$에서는 항상 **외항의 곱과 내항의 곱이 같습니다**:
+  $$a \times d = b \times c$$
+- **비례배분**: 전체 $S$를 $a : b$로 나누면 각각 $S \times \frac{a}{a+b}$, $S \times \frac{b}{a+b}$가 됩니다.
+""",
+        "key_formulas": [
+            r"\text{비율} = \frac{\text{비교하는 양}}{\text{기준량}}, \quad \text{백분율} = \text{비율} \times 100(\%)",
+            r"a : b = c : d \iff a \times d = b \times c",
+        ],
+        "example": {
+            "problem": r"비례식 $3 : 5 = 12 : \square$에서 $\square$의 값을 구하시오.",
+            "steps": [
+                r"1. 외항의 곱과 내항의 곱이 같음을 이용합니다: $3 \times \square = 5 \times 12$",
+                r"2. $3 \times \square = 60 \implies \square = 60 \div 3 = 20$",
+            ],
+            "answer": r"$20$",
+        },
+        "practice": [
+            {
+                "id": "elem_ratio_proportion_p1",
+                "difficulty": "응용",
+                "question": r"정가가 $20{,}000$원인 가방을 $25\%$ 할인하여 판매할 때, 할인된 판매 가격은?",
+                "options": [
+                    r"$15{,}000$원",
+                    r"$5{,}000$원",
+                    r"$16{,}000$원",
+                    r"$17{,}500$원",
+                ],
+                "answer_index": 0,
+                "explanation": r"할인 금액은 $20000 \times 0.25 = 5000$원이므로 판매 가격은 $20000 - 5000 = 15000$원입니다.",
+                "misconceptions": {
+                    1: {
+                        "reason": r"$5{,}000$원은 판매 가격이 아니라 **할인받는 금액**입니다. 정가에서 빼 주어야 합니다.",
+                        "weak_concept_id": "elem_ratio_proportion",
+                    },
+                    2: {
+                        "reason": r"$20\%$ 할인으로 계산했습니다.",
+                        "weak_concept_id": "elem_ratio_proportion",
+                    },
+                    3: {
+                        "reason": r"$25\%$를 $2500$원으로 잘못 계산했습니다.",
+                        "weak_concept_id": "elem_fractions",
+                    },
+                },
+            },
+            {
+                "id": "elem_ratio_proportion_p2",
+                "difficulty": "응용",
+                "question": r"사탕 $45$개를 민수와 지혜가 $4 : 5$로 비례배분할 때, 지혜가 받는 사탕의 개수는?",
+                "options": [r"$25$개", r"$20$개", r"$9$개", r"$36$개"],
+                "answer_index": 0,
+                "explanation": r"전체를 $4+5=9$묶음으로 볼 때 지혜 몫은 $\frac{5}{9}$이므로 $45 \times \frac{5}{9} = 25$개입니다.",
+                "misconceptions": {
+                    1: {
+                        "reason": r"$20$개는 지혜가 아니라 **민수**($45 \times \frac{4}{9}$)가 받는 개수입니다.",
+                        "weak_concept_id": "elem_ratio_proportion",
+                    },
+                    2: {
+                        "reason": r"$1$묶음당 사탕 개수($45 \div 9 = 5$)가 아니라 비율의 합 $9$를 답했습니다.",
+                        "weak_concept_id": "elem_ratio_proportion",
+                    },
+                    3: {
+                        "reason": r"분모를 $4+5=9$가 아니라 $5$로 잡거나 전체에서 $9$를 뺐습니다.",
+                        "weak_concept_id": "elem_fractions",
+                    },
+                },
+            },
+        ],
+        "challenge": {
+            "title": "비례식 성질 $a:b = c:d \\implies ad = bc$의 분수 증명",
+            "proof_steps": [
+                r"두 비 $a:b$와 $c:d$의 비율이 같다는 것은 분수로 $\frac{a}{b} = \frac{c}{d}$라는 뜻입니다.",
+                r"양변에 두 분모의 곱 $b \times d$를 곱해 통분하면 $a \times d = c \times b$가 되어 외항의 곱과 내항의 곱이 같아집니다.",
+            ],
+            "question": r"실제 거리가 $6\text{ km}$인 두 지점이 축척 $1 : 200{,}000$인 지도 위에서는 몇 $\text{cm}$로 나타나는가?",
+            "options": [r"$3\text{ cm}$", r"$30\text{ cm}$", r"$0.3\text{ cm}$", r"$12\text{ cm}$"],
+            "answer_index": 0,
+            "explanation": r"$6\text{ km} = 600{,}000\text{ cm}$입니다. 비례식 $1 : 200{,}000 = x : 600{,}000$에서 $x = 3\text{ cm}$입니다.",
+            "misconceptions": {
+                1: {
+                    "reason": r"$1\text{ km} = 100{,}000\text{ cm}$인데 $10{,}000$이 아니라 $1{,}000{,}000$으로 잘못 환산했습니다.",
+                    "weak_concept_id": "elem_mixed_ops",
+                },
+                2: {
+                    "reason": r"단위 환산 시 $0$을 하나 적게 붙였습니다($60{,}000\text{ cm}$).",
+                    "weak_concept_id": "elem_mixed_ops",
+                },
+                3: {
+                    "reason": r"$6 \times 2$로 계산했습니다. 실제 거리에서 축척 분모를 나누어야 합니다.",
+                    "weak_concept_id": "elem_ratio_proportion",
+                },
+            },
+        },
+    },
+
+    # =========================================================================
     # Stage 1: 중등 수학
     # =========================================================================
     "mid_algebra": {
@@ -27,7 +471,7 @@ MODULES: dict[str, dict[str, Any]] = {
         "stage": "중등 수학",
         "title": "1. 문자와 식의 계산",
         "category": "대수 기초",
-        "prerequisites": [],
+        "prerequisites": ["elem_mixed_ops", "elem_fractions"],
         "lab_type": "linear_expr",
         "summary": "미지수를 문자로 일반화하고, 동류항 정리와 일차방정식의 해법을 익힙니다.",
         "concept_md": r"""
@@ -140,7 +584,7 @@ MODULES: dict[str, dict[str, Any]] = {
         "stage": "중등 수학",
         "title": "2. 일차함수와 그래프",
         "category": "함수",
-        "prerequisites": ["mid_algebra"],
+        "prerequisites": ["mid_algebra", "elem_ratio_proportion"],
         "lab_type": "linear_fn",
         "summary": "기울기와 y절편의 기하학적 의미를 이해하고 직선의 방정식을 그래프로 해석합니다.",
         "concept_md": r"""
@@ -249,7 +693,7 @@ MODULES: dict[str, dict[str, Any]] = {
         "stage": "중등 수학",
         "title": "3. 피타고라스의 정리",
         "category": "도형",
-        "prerequisites": ["mid_algebra"],
+        "prerequisites": ["mid_algebra", "elem_shapes_area"],
         "lab_type": "pythagoras",
         "summary": "직각삼각형의 세 변 사이의 관계와 좌표평면 위 두 점 사이의 거리를 다룹니다.",
         "concept_md": r"""
@@ -465,7 +909,7 @@ $$\sin^2\theta + \cos^2\theta = 1$$
         "stage": "중등 수학",
         "title": "5. 확률과 통계의 기초",
         "category": "확률과 통계",
-        "prerequisites": ["mid_algebra"],
+        "prerequisites": ["mid_algebra", "elem_ratio_proportion"],
         "lab_type": "prob_basic",
         "summary": "경우의 수, 고전적 확률, 평균·분산·표준편차로 데이터를 요약하는 법을 배웁니다.",
         "concept_md": r"""
@@ -1980,6 +2424,26 @@ $$\det(A - \lambda I) = 0$$
 CURRICULUM_ORDER: list[str] = list(MODULES.keys())
 
 DIAGNOSTIC_QUESTIONS: list[dict[str, Any]] = [
+    {
+        "id": "diag_elem_1",
+        "stage": "초등 수학 (4~6학년)",
+        "module_id": "elem_fractions",
+        "question": r"[초등 연산] $\frac{2}{3} \div \frac{4}{9}$의 값은?",
+        "options": [r"$\frac{3}{2}$", r"$\frac{8}{27}$", r"$\frac{2}{3}$", r"$\frac{9}{6}$"],
+        "answer_index": 0,
+        "explanation": r"$\frac{2}{3} \times \frac{9}{4} = \frac{18}{12} = \frac{3}{2}$",
+        "weak_concept_id": "elem_fractions",
+    },
+    {
+        "id": "diag_elem_2",
+        "stage": "초등 수학 (4~6학년)",
+        "module_id": "elem_ratio_proportion",
+        "question": r"[초등 비례] 비례식 $4 : 7 = \square : 21$에서 $\square$의 값은?",
+        "options": [r"$12$", r"$14$", r"$18$", r"$9$"],
+        "answer_index": 0,
+        "explanation": r"$7 \times \square = 4 \times 21 = 84 \implies \square = 12$",
+        "weak_concept_id": "elem_ratio_proportion",
+    },
     {
         "id": "diag_1",
         "stage": "중등 수학",

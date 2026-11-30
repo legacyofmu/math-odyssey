@@ -14,18 +14,21 @@ def build_knowledge_graph_svg(
     current_module_id: str | None = None,
     weak_ids: set[str] | None = None,
 ) -> str:
-    """Render the 4-stage Knowledge Graph DAG as a responsive inline SVG."""
+    """Render the multi-stage Knowledge Graph DAG as a responsive inline SVG."""
     from math_odyssey.engine import get_module_mastery, get_modules_by_stage
 
     weak_ids = weak_ids or set()
-    width = 1080
-    height = 560
-    col_x = [135, 405, 675, 945]
-    node_w = 200
+    num_stages = len(STAGES)
+    col_step = 264
+    width = max(1080, num_stages * col_step)
+    height = 580
+    col_x = [int(col_step * (i + 0.5)) for i in range(num_stages)]
+    node_w = 196
     node_h = 56
 
     positions: dict[str, tuple[float, float]] = {}
     stage_colors = {
+        "초등 수학 (4~6학년)": "#D97706",
         "중등 수학": "#2563EB",
         "고등 수학": "#7C3AED",
         "대학 기초 수학": "#0D9488",
@@ -335,5 +338,73 @@ def build_topology_svg(genus: int) -> str:
         f'{label} · g = {genus}</text>'
         f'<text x="170" y="198" text-anchor="middle" fill="#34D399" font-size="14" font-weight="700">'
         f'오일러 지표 χ = 2 - 2g = {chi}</text>'
+        "</svg>"
+    )
+
+
+def build_fraction_bar_svg(n1: int, d1: int, n2: int, d2: int) -> str:
+    """Render two visual fraction bar models side by side."""
+    bar_w = 260.0
+    x0 = 60.0
+
+    def draw_bar(y: float, num: int, den: int, color: str, label: str) -> str:
+        den = max(1, den)
+        num = max(0, min(num, den))
+        seg_w = bar_w / den
+        rects = [
+            f'<text x="16" y="{y + 20:.1f}" fill="#F8FAFC" font-size="13" font-weight="600">{label}</text>'
+        ]
+        for i in range(den):
+            fill = color if i < num else "#1E293B"
+            rects.append(
+                f'<rect x="{x0 + i * seg_w:.1f}" y="{y:.1f}" width="{seg_w:.1f}" height="28" '
+                f'fill="{fill}" stroke="#94A3B8" stroke-width="1"/>'
+            )
+        return "".join(rects)
+
+    return (
+        '<svg viewBox="0 0 340 130" width="100%" style="max-width:440px;'
+        'background:#0F172A;border-radius:12px;font-family:system-ui,sans-serif;" '
+        'xmlns="http://www.w3.org/2000/svg">'
+        f"{draw_bar(24.0, n1, d1, '#38BDF8', f'{n1}/{d1}')}"
+        f"{draw_bar(76.0, n2, d2, '#F472B6', f'{n2}/{d2}')}"
+        "</svg>"
+    )
+
+
+def build_elem_area_svg(shape: str, dim1: float, dim2: float = 0.0, dim3: float = 0.0) -> str:
+    """Render triangle, trapezoid, or circle schematic for elementary area lab."""
+    if shape == "circle":
+        r_px = 45.0 + min(dim1, 10.0) * 4.5
+        return (
+            '<svg viewBox="0 0 340 220" width="100%" style="max-width:420px;'
+            'background:#0F172A;border-radius:12px;font-family:system-ui,sans-serif;" '
+            'xmlns="http://www.w3.org/2000/svg">'
+            f'<circle cx="170" cy="110" r="{r_px:.1f}" fill="#F59E0B" fill-opacity="0.3" stroke="#FBBF24" stroke-width="3"/>'
+            f'<line x1="170" y1="110" x2="{170 + r_px:.1f}" y2="110" stroke="#38BDF8" stroke-width="2.5"/>'
+            f'<text x="{170 + r_px / 2:.1f}" y="102" text-anchor="middle" fill="#38BDF8" font-size="13">r = {dim1:.1f}</text>'
+            "</svg>"
+        )
+    if shape == "triangle":
+        return (
+            '<svg viewBox="0 0 340 220" width="100%" style="max-width:420px;'
+            'background:#0F172A;border-radius:12px;font-family:system-ui,sans-serif;" '
+            'xmlns="http://www.w3.org/2000/svg">'
+            '<polygon points="60,180 280,180 190,45" fill="#3B82F6" fill-opacity="0.35" stroke="#60A5FA" stroke-width="3"/>'
+            '<line x1="190" y1="45" x2="190" y2="180" stroke="#34D399" stroke-width="2" stroke-dasharray="4 3"/>'
+            f'<text x="170" y="202" text-anchor="middle" fill="#F8FAFC" font-size="13">밑변 = {dim1:.1f}</text>'
+            f'<text x="198" y="115" fill="#34D399" font-size="13">높이 = {dim2:.1f}</text>'
+            "</svg>"
+        )
+    # trapezoid
+    return (
+        '<svg viewBox="0 0 340 220" width="100%" style="max-width:420px;'
+        'background:#0F172A;border-radius:12px;font-family:system-ui,sans-serif;" '
+        'xmlns="http://www.w3.org/2000/svg">'
+        '<polygon points="105,50 235,50 285,180 55,180" fill="#10B981" fill-opacity="0.3" stroke="#34D399" stroke-width="3"/>'
+        '<line x1="105" y1="50" x2="105" y2="180" stroke="#FBBF24" stroke-width="2" stroke-dasharray="4 3"/>'
+        f'<text x="170" y="38" text-anchor="middle" fill="#F8FAFC" font-size="13">윗변 = {dim1:.1f}</text>'
+        f'<text x="170" y="202" text-anchor="middle" fill="#F8FAFC" font-size="13">아랫변 = {dim2:.1f}</text>'
+        f'<text x="112" y="120" fill="#FBBF24" font-size="13">높이 = {dim3:.1f}</text>'
         "</svg>"
     )

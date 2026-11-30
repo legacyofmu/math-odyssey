@@ -12,11 +12,15 @@ from math_odyssey.engine import (
     calculate_stage_progress,
     compute_cayley_table_zn,
     compute_derivative_data,
+    compute_divisors_gcd_lcm,
+    compute_elem_area,
+    compute_fraction_op,
     compute_heat_pde_profile,
     compute_limit_data,
     compute_linear_fn_data,
     compute_matrix_info,
     compute_ode_curve,
+    compute_ratio_allocation,
     compute_riemann_sum,
     compute_vector_ops,
     evaluate_diagnostic,
@@ -28,6 +32,8 @@ from math_odyssey.engine import (
 )
 from math_odyssey.visuals import (
     build_complex_plane_svg,
+    build_elem_area_svg,
+    build_fraction_bar_svg,
     build_knowledge_graph_svg,
     build_matrix_transform_svg,
     build_pythagoras_svg,
@@ -39,7 +45,7 @@ from math_odyssey.visuals import (
 
 class CurriculumIntegrityTests(unittest.TestCase):
     def test_stages_and_modules_present(self) -> None:
-        self.assertEqual(len(STAGES), 4)
+        self.assertEqual(len(STAGES), 5)
         for stage in STAGES:
             mods = get_modules_by_stage(stage)
             self.assertGreaterEqual(len(mods), 4, f"{stage} should have at least 4 modules")
@@ -71,7 +77,7 @@ class CurriculumIntegrityTests(unittest.TestCase):
                     self.assertIn(ch["misconceptions"][idx]["weak_concept_id"], MODULES)
 
     def test_diagnostic_questions_valid(self) -> None:
-        self.assertEqual(len(DIAGNOSTIC_QUESTIONS), 8)
+        self.assertEqual(len(DIAGNOSTIC_QUESTIONS), 10)
         for dq in DIAGNOSTIC_QUESTIONS:
             self.assertIn(dq["stage"], STAGES)
             self.assertIn(dq["module_id"], MODULES)
@@ -82,7 +88,17 @@ class CurriculumIntegrityTests(unittest.TestCase):
 class EngineLogicTests(unittest.TestCase):
     def test_prerequisite_chain_and_dependents(self) -> None:
         chain = get_prerequisite_chain("high_derivative")
-        self.assertEqual(chain, ["mid_algebra", "mid_linear_fn", "high_limit"])
+        self.assertEqual(
+            chain,
+            [
+                "elem_mixed_ops",
+                "elem_fractions",
+                "mid_algebra",
+                "elem_ratio_proportion",
+                "mid_linear_fn",
+                "high_limit",
+            ],
+        )
         self.assertIn("high_integral", get_dependents("high_derivative"))
 
     def test_mastery_and_stage_progress(self) -> None:
@@ -98,7 +114,7 @@ class EngineLogicTests(unittest.TestCase):
     def test_diagnostic_evaluation_routing(self) -> None:
         all_right = {q["id"]: q["answer_index"] for q in DIAGNOSTIC_QUESTIONS}
         res_all = evaluate_diagnostic(all_right)
-        self.assertEqual(res_all["total_correct"], 8)
+        self.assertEqual(res_all["total_correct"], 10)
         self.assertEqual(res_all["recommended_stage"], "심화 대학 수학")
 
         # Fail only Stage 2 (high school) questions
@@ -153,9 +169,26 @@ class MathLabAndVisualTests(unittest.TestCase):
         z5 = compute_cayley_table_zn(5, "add")
         self.assertEqual(z5[3][2], 0)
 
+        divs = compute_divisors_gcd_lcm(24, 36)
+        self.assertEqual(divs["gcd"], 12)
+        self.assertEqual(divs["lcm"], 72)
+
+        frac = compute_fraction_op(3, 4, 2, 5, "/")
+        self.assertEqual((frac["numerator"], frac["denominator"]), (15, 8))
+
+        area = compute_elem_area("trapezoid", 4.0, 8.0, 5.0)
+        self.assertAlmostEqual(area["area"], 30.0)
+
+        ratio = compute_ratio_allocation(45.0, 4, 5)
+        self.assertAlmostEqual(ratio["part_a"], 20.0)
+        self.assertAlmostEqual(ratio["part_b"], 25.0)
+
     def test_svg_builders_produce_valid_svg(self) -> None:
         svgs = [
-            build_knowledge_graph_svg(set(), set(), "mid_algebra", {"mid_linear_fn"}),
+            build_knowledge_graph_svg(set(), set(), "elem_mixed_ops", {"mid_linear_fn"}),
+            build_fraction_bar_svg(3, 4, 2, 5),
+            build_elem_area_svg("triangle", 6.0, 4.0),
+            build_elem_area_svg("circle", 5.0),
             build_pythagoras_svg(3.0, 4.0),
             build_trig_svg(45.0),
             build_vector_svg(1.0, 2.0, 3.0, -1.0),

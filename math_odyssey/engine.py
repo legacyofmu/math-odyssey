@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 from collections import deque
+from fractions import Fraction
 from typing import Any
 
 from math_odyssey.curriculum import DIAGNOSTIC_QUESTIONS, MODULES, STAGES
@@ -393,3 +394,74 @@ def compute_cayley_table_zn(n: int, op: str = "add") -> list[list[int]]:
     if op == "mul":
         return [[(i * j) % n for j in range(n)] for i in range(n)]
     return [[(i + j) % n for j in range(n)] for i in range(n)]
+
+
+def compute_divisors_gcd_lcm(a: int, b: int) -> dict[str, Any]:
+    """Compute divisors, common divisors, GCD, and LCM for two positive integers."""
+    a_int = max(1, int(a))
+    b_int = max(1, int(b))
+    divs_a = [d for d in range(1, a_int + 1) if a_int % d == 0]
+    divs_b = [d for d in range(1, b_int + 1) if b_int % d == 0]
+    common = sorted(set(divs_a) & set(divs_b))
+    gcd_val = math.gcd(a_int, b_int)
+    lcm_val = (a_int * b_int) // gcd_val
+    return {
+        "divs_a": divs_a,
+        "divs_b": divs_b,
+        "common": common,
+        "gcd": gcd_val,
+        "lcm": lcm_val,
+    }
+
+
+def compute_fraction_op(
+    n1: int, d1: int, n2: int, d2: int, op: str
+) -> dict[str, Any]:
+    """Perform exact arithmetic on two fractions n1/d1 and n2/d2."""
+    f1 = Fraction(n1, max(1, d1))
+    f2 = Fraction(n2, max(1, d2))
+    if op == "+":
+        res = f1 + f2
+    elif op == "-":
+        res = f1 - f2
+    elif op == "*":
+        res = f1 * f2
+    elif op == "/":
+        if f2 == 0:
+            raise ZeroDivisionError("0으로 나눌 수 없습니다.")
+        res = f1 / f2
+    else:
+        raise ValueError(f"Unsupported fraction op: {op}")
+    return {
+        "numerator": res.numerator,
+        "denominator": res.denominator,
+        "decimal": float(res),
+    }
+
+
+def compute_elem_area(shape: str, dim1: float, dim2: float = 0.0, dim3: float = 0.0) -> dict[str, float]:
+    """Compute area/perimeter for elementary geometry shapes."""
+    if shape == "triangle":
+        return {"area": 0.5 * dim1 * dim2}
+    if shape == "trapezoid":
+        return {"area": 0.5 * (dim1 + dim2) * dim3}
+    if shape == "circle":
+        pi_approx = 3.14
+        return {
+            "circumference": 2.0 * pi_approx * dim1,
+            "area": pi_approx * (dim1**2),
+        }
+    raise ValueError(f"Unknown shape: {shape}")
+
+
+def compute_ratio_allocation(total: float, a: int, b: int) -> dict[str, float]:
+    """Compute proportional allocation of `total` in ratio a:b and percentages."""
+    denom = max(1, a + b)
+    part_a = total * (a / denom)
+    part_b = total * (b / denom)
+    return {
+        "part_a": part_a,
+        "part_b": part_b,
+        "pct_a": (a / denom) * 100.0,
+        "pct_b": (b / denom) * 100.0,
+    }
